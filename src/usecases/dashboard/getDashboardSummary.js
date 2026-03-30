@@ -26,6 +26,7 @@ async function getDashboardSummary(userId) {
       title: s.title,
       country: s.country,
       deadline: s.deadline,
+      applicationUrl: s.application_url,
     })),
     recentActivity: recentActivityRows.map((a) => a.description),
   };

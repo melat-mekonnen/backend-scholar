@@ -48,6 +48,38 @@ class UserRepository {
     return result.rows[0];
   }
 
+  async updateGoogleUserByGoogleId({ googleId, fullName, email }) {
+    const result = await query(
+      `UPDATE users
+       SET full_name = $2,
+           email = $3,
+           google_id = $1,
+           auth_provider = 'google',
+           is_active = TRUE,
+           updated_at = NOW()
+       WHERE google_id = $1
+       RETURNING id, full_name, email, google_id, auth_provider, role, is_active`,
+      [googleId, fullName, email.toLowerCase()],
+    );
+    return result.rows[0] || null;
+  }
+
+  async updateGoogleUserByEmail({ googleId, fullName, email }) {
+    const result = await query(
+      `UPDATE users
+       SET google_id = $1,
+           full_name = $2,
+           email = $3,
+           auth_provider = 'google',
+           is_active = TRUE,
+           updated_at = NOW()
+       WHERE email = $3
+       RETURNING id, full_name, email, google_id, auth_provider, role, is_active`,
+      [googleId, fullName, email.toLowerCase()],
+    );
+    return result.rows[0] || null;
+  }
+
   async listUsers({ page = 1, pageSize = 20, search, role }) {
     const offset = (page - 1) * pageSize;
     const params = [];

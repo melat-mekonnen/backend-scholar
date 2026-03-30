@@ -18,14 +18,39 @@ async function handleGoogleCallback(code) {
     });
   }
 
-  // Prefer google_id; fall back to email matching if desired later.
-  const user = await userRepo.upsertGoogleUser({
-    googleId: profile.googleId,
-    fullName: profile.fullName,
-    email: profile.email,
-  });
+  const googleId = String(profile.googleId || "");
+  const email = String(profile.email || "").toLowerCase();
+  const fullName = String(profile.fullName || "").trim() || "Google User";
 
-  return user;
+  // 1) If this google_id already exists, update profile fields.
+  const existingByGoogleId = await userRepo.findByGoogleId(googleId);
+  if (existingByGoogleId) {
+    const updated = await userRepo.updateGoogleUserByGoogleId({
+      googleId,
+      fullName,
+      email,
+    });
+    return updated || existingByGoogleId;
+  }
+
+  // 2) If the email already exists (maybe from a different google_id or local signup),
+  // attach the new google_id to the existing row.
+  const existingByEmail = await userRepo.findByEmail(email);
+  if (existingByEmail) {
+    const updated = await userRepo.updateGoogleUserByEmail({
+      googleId,
+      fullName,
+      email,
+    });
+    return updated || existingByEmail;
+  }
+
+  // 3) Otherwise create a new google user.
+  return userRepo.upsertGoogleUser({
+    googleId,
+    fullName,
+    email,
+  });
 }
 
 module.exports = { handleGoogleCallback };

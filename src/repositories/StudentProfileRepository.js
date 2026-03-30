@@ -29,6 +29,15 @@ class StudentProfileRepository {
          preferred_country, interests, completeness_score
        )
        VALUES ($1, $2, $3, $4, $5, $6, $7)
+       ON CONFLICT (user_id)
+       DO UPDATE SET
+         field_of_study = EXCLUDED.field_of_study,
+         gpa = EXCLUDED.gpa,
+         degree_level = EXCLUDED.degree_level,
+         preferred_country = EXCLUDED.preferred_country,
+         interests = EXCLUDED.interests,
+         completeness_score = EXCLUDED.completeness_score,
+         updated_at = NOW()
        RETURNING id, user_id, field_of_study, gpa, degree_level,
                  preferred_country, interests, completeness_score,
                  created_at, updated_at`,

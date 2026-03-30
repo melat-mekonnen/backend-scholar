@@ -5,7 +5,9 @@ const userController = require("../controllers/userController");
 
 const router = express.Router();
 
-router.use(authMiddleware, requireAdmin);
+// IMPORTANT: Admin guard must only apply to /users routes,
+// otherwise it blocks other /api routes like /api/profile.
+router.use("/users", authMiddleware, requireAdmin);
 
 router.get("/users", userController.list);
 router.get("/users/:id", userController.getById);

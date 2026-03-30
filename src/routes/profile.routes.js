@@ -4,7 +4,8 @@ const profileController = require("../controllers/profileController");
 
 const router = express.Router();
 
-router.use(authMiddleware);
+// Only protect /profile routes, do not force auth on other /api/* routes
+router.use("/profile", authMiddleware);
 
 router.post("/profile", profileController.create);
 router.get("/profile", profileController.get);
