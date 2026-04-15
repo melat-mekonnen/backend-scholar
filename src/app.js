@@ -15,6 +15,8 @@ const bookmarksRoutes = require("./routes/bookmarks.routes");
 const documentsRoutes = require("./routes/documents.routes");
 const applicationsRoutes = require("./routes/applications.routes");
 const communityRoutes = require("./routes/community.routes");
+const recommendationsRoutes = require("./routes/recommendations.routes");
+const discoveryRoutes = require("./routes/discovery.routes");
 const { errorHandler } = require("./middleware/errorHandler");
 
 const app = express();
@@ -45,6 +47,8 @@ app.use("/api/bookmarks", bookmarksRoutes);
 app.use("/api/documents", documentsRoutes);
 app.use("/api/applications", applicationsRoutes);
 app.use("/api/community", communityRoutes);
+app.use("/api/recommendations", recommendationsRoutes);
+app.use("/api/discovery", discoveryRoutes);
 
 app.use(errorHandler);
 

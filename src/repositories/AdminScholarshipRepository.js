@@ -1,6 +1,42 @@
 const { query } = require("../infra/db/neonClient");
 
 class AdminScholarshipRepository {
+  async list({ search, status }) {
+    const params = [];
+    const where = [];
+
+    const normalizedStatus =
+      !status || status === "all"
+        ? null
+        : String(status)
+            .split(",")
+            .map((s) => s.trim())
+            .filter(Boolean);
+
+    if (normalizedStatus?.length) {
+      params.push(normalizedStatus);
+      where.push(`status = ANY($${params.length})`);
+    }
+
+    if (search) {
+      params.push(`%${String(search).toLowerCase()}%`);
+      const p = `$${params.length}`;
+      where.push(`(LOWER(title) LIKE ${p} OR LOWER(country) LIKE ${p})`);
+    }
+
+    const whereClause = where.length ? `WHERE ${where.join(" AND ")}` : "";
+
+    const result = await query(
+      `SELECT id, title, country, degree_level, funding_type, deadline, status
+       FROM scholarships
+       ${whereClause}
+       ORDER BY created_at DESC`,
+      params
+    );
+
+    return result.rows;
+  }
+
   async listPending({ search }) {
     const params = [];
     let where = "WHERE status = 'pending'";
@@ -11,7 +47,7 @@ class AdminScholarshipRepository {
     }
 
     const result = await query(
-      `SELECT id, title, country, degree_level, deadline, status
+      `SELECT id, title, country, degree_level, funding_type, deadline, status
        FROM scholarships
        ${where}
        ORDER BY deadline ASC NULLS LAST`,

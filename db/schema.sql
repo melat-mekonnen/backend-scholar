@@ -25,12 +25,21 @@ CREATE TABLE IF NOT EXISTS scholarships (
   amount TEXT,
   description TEXT,
   application_url TEXT,
+  source_name TEXT,
+  source_url TEXT,
+  external_id TEXT,
+  ai_confidence DOUBLE PRECISION,
+  discovered_at TIMESTAMPTZ,
   posted_by_user_id UUID REFERENCES users(id),
   rejection_reason TEXT,
   is_recommended_default BOOLEAN NOT NULL DEFAULT FALSE,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+CREATE UNIQUE INDEX IF NOT EXISTS ux_scholarships_source_url
+ON scholarships (source_url)
+WHERE source_url IS NOT NULL AND source_url <> '';
 
 CREATE TABLE IF NOT EXISTS user_activity (
   id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),

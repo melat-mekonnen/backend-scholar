@@ -231,6 +231,7 @@ class ScholarshipRepository {
               s.funding_type,
               s.deadline,
               s.amount,
+              s.description,
               s.application_url,
               (SELECT COUNT(*)::int FROM bookmarks bcnt WHERE bcnt.scholarship_id = s.id) AS bookmark_count,
               ${isBookmarkedSelect}
@@ -278,6 +279,76 @@ class ScholarshipRepository {
        WHERE s.id = $1 AND s.status = 'verified'
        LIMIT 1`,
       params
+    );
+    return result.rows[0] || null;
+  }
+
+  async upsertDiscoveredScholarship({
+    title,
+    country,
+    degreeLevel,
+    fieldOfStudy,
+    fundingType,
+    deadline,
+    amount,
+    description,
+    applicationUrl,
+    sourceName,
+    sourceUrl,
+    externalId,
+    aiConfidence,
+  }) {
+    const result = await query(
+      `INSERT INTO scholarships (
+         title,
+         country,
+         degree_level,
+         field_of_study,
+         funding_type,
+         deadline,
+         amount,
+         description,
+         application_url,
+         status,
+         source_name,
+         source_url,
+         external_id,
+         ai_confidence,
+         discovered_at
+       )
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,'pending',$10,$11,$12,$13,NOW())
+       ON CONFLICT (source_url)
+       DO UPDATE SET
+         title = EXCLUDED.title,
+         country = EXCLUDED.country,
+         degree_level = EXCLUDED.degree_level,
+         field_of_study = EXCLUDED.field_of_study,
+         funding_type = EXCLUDED.funding_type,
+         deadline = EXCLUDED.deadline,
+         amount = EXCLUDED.amount,
+         description = EXCLUDED.description,
+         application_url = EXCLUDED.application_url,
+         source_name = EXCLUDED.source_name,
+         external_id = COALESCE(EXCLUDED.external_id, scholarships.external_id),
+         ai_confidence = EXCLUDED.ai_confidence,
+         discovered_at = NOW(),
+         updated_at = NOW()
+       RETURNING id, title, country, status, source_url`,
+      [
+        title,
+        country,
+        degreeLevel || null,
+        fieldOfStudy || null,
+        fundingType || null,
+        deadline || null,
+        amount || null,
+        description || null,
+        applicationUrl || null,
+        sourceName || null,
+        sourceUrl || null,
+        externalId || null,
+        aiConfidence != null ? Number(aiConfidence) : null,
+      ],
     );
     return result.rows[0] || null;
   }

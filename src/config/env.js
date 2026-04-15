@@ -10,6 +10,11 @@ function required(name) {
   return value;
 }
 
+function optional(name, fallback) {
+  const value = process.env[name];
+  return value == null || value === "" ? fallback : value;
+}
+
 const env = {
   nodeEnv: process.env.NODE_ENV || "development",
   port: parseInt(process.env.PORT || "4000", 10),
@@ -19,6 +24,7 @@ const env = {
   googleClientId: required("GOOGLE_CLIENT_ID"),
   googleClientSecret: required("GOOGLE_CLIENT_SECRET"),
   googleRedirectUri: required("GOOGLE_REDIRECT_URI"),
+  aiServiceUrl: optional("AI_SERVICE_URL", "http://127.0.0.1:8010"),
 };
 
 module.exports = { env };

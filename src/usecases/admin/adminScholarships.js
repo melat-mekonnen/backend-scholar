@@ -2,6 +2,11 @@ const { AdminScholarshipRepository } = require("../../repositories/AdminScholars
 
 const repo = new AdminScholarshipRepository();
 
+async function listScholarships({ search, status }) {
+  const scholarships = await repo.list({ search, status });
+  return scholarships;
+}
+
 async function listPendingScholarships({ search }) {
   const scholarships = await repo.listPending({ search });
   return scholarships;
@@ -38,6 +43,7 @@ async function rejectScholarship(id, reason) {
 }
 
 module.exports = {
+  listScholarships,
   listPendingScholarships,
   getScholarshipById,
   verifyScholarship,

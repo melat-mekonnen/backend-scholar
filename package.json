@@ -10,7 +10,8 @@
     "seed:daad-url": "node scripts/set-daad-application-url.js",
     "migrate:bookmarks": "node scripts/migrate-bookmarks-table.js",
     "migrate:documents": "node scripts/migrate-documents-table.js",
-    "migrate:community": "node scripts/migrate-community-tables.js"
+    "migrate:community": "node scripts/migrate-community-tables.js",
+    "migrate:scholarship-sources": "node scripts/migrate-scholarship-sources.js"
   },
   "keywords": [
     "express",

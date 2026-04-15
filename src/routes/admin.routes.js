@@ -8,6 +8,7 @@ const router = express.Router();
 router.use(authMiddleware, requireAdmin);
 
 router.get("/dashboard", adminController.getDashboard);
+router.get("/scholarships", adminController.listScholarships);
 router.get("/scholarships/pending", adminController.getPendingScholarships);
 router.get("/scholarships/:id", adminController.getScholarship);
 router.put("/scholarships/:id/verify", adminController.verify);

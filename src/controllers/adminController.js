@@ -1,6 +1,7 @@
 const { getAdminDashboard } = require("../usecases/admin/getAdminDashboard");
 const {
   listPendingScholarships,
+  listScholarships: listScholarshipsUsecase,
   getScholarshipById,
   verifyScholarship,
   rejectScholarship,
@@ -19,6 +20,16 @@ async function getPendingScholarships(req, res, next) {
   try {
     const { search } = req.query;
     const scholarships = await listPendingScholarships({ search });
+    return res.json({ scholarships });
+  } catch (err) {
+    return next(err);
+  }
+}
+
+async function listScholarships(req, res, next) {
+  try {
+    const { search, status } = req.query;
+    const scholarships = await listScholarshipsUsecase({ search, status });
     return res.json({ scholarships });
   } catch (err) {
     return next(err);
@@ -81,6 +92,7 @@ async function reject(req, res, next) {
 
 module.exports = {
   getDashboard,
+  listScholarships,
   getPendingScholarships,
   getScholarship,
   verify,
